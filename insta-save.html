@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="InstaSave">
+<title>InstaSave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --accent: #E1306C;
+    --accent2: #F77737;
+    --accent3: #833AB4;
+    --text: #f0f0f0;
+    --muted: #888;
+    --safe-top: env(safe-area-inset-top);
+    --safe-bottom: env(safe-area-inset-bottom);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-top: max(var(--safe-top), 20px);
+    padding-bottom: max(var(--safe-bottom), 20px);
+  }
+
+  /* Ambient background */
+  .bg-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bg-glow::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: -20%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, rgba(131,58,180,0.15) 0%, transparent 70%);
+    animation: drift1 8s ease-in-out infinite alternate;
+  }
+  .bg-glow::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    right: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(ellipse, rgba(225,48,108,0.12) 0%, transparent 70%);
+    animation: drift2 10s ease-in-out infinite alternate;
+  }
+  @keyframes drift1 { to { transform: translate(10%, 10%); } }
+  @keyframes drift2 { to { transform: translate(-10%, -10%); } }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 24px 20px;
+    gap: 32px;
+  }
+
+  /* Logo */
+  .logo-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: fadeDown 0.6s ease both;
+  }
+  .logo-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 32px rgba(225,48,108,0.35), 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .logo-icon svg { width: 38px; height: 38px; }
+  .logo-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #fff 30%, rgba(255,255,255,0.6));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo-sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    margin-top: -8px;
+  }
+
+  /* Card */
+  .card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .input-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .url-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .url-input::placeholder { color: #444; }
+  .url-input:focus {
+    border-color: rgba(225,48,108,0.5);
+    box-shadow: 0 0 0 3px rgba(225,48,108,0.12);
+  }
+
+  .paste-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    -webkit-appearance: none;
+  }
+  .paste-btn:active { transform: scale(0.96); background: #2a2a2a; }
+
+  .go-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(225,48,108,0.4);
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    -webkit-appearance: none;
+  }
+  .go-btn:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(225,48,108,0.3); }
+  .go-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+  /* Status */
+  .status {
+    font-size: 13px;
+    text-align: center;
+    min-height: 18px;
+    transition: all 0.3s;
+    color: var(--muted);
+  }
+  .status.error { color: #ff6b6b; }
+  .status.success { color: #6bcb77; }
+
+  /* Service selector */
+  .service-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .service-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-appearance: none;
+  }
+  .chip.active {
+    background: rgba(225,48,108,0.15);
+    border-color: rgba(225,48,108,0.4);
+    color: #f0a0b8;
+  }
+  .chip:active { transform: scale(0.95); }
+
+  /* Tips */
+  .tips {
+    width: 100%;
+    max-width: 380px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .tips-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #444;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .tip-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .tip-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(225,48,108,0.2);
+    color: #f0a0b8;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .tip-text {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+  }
+  .tip-text b { color: #888; font-weight: 500; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Ripple on go button */
+  .go-btn .arrow { transition: transform 0.2s; }
+  .go-btn:active .arrow { transform: translateX(3px); }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="container">
+
+  <div class="logo-area">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/>
+      </svg>
+    </div>
+    <div class="logo-title">InstaSave</div>
+    <div class="logo-sub">Paste. Download. Done.</div>
+  </div>
+
+  <div class="card">
+    <div class="input-label">Instagram URL</div>
+    <div class="input-row">
+      <input
+        class="url-input"
+        id="urlInput"
+        type="url"
+        inputmode="url"
+        placeholder="https://www.instagram.com/p/..."
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      <button class="paste-btn" onclick="pasteURL()">Paste</button>
+    </div>
+
+    <div class="service-row">
+      <div class="input-label">Download via</div>
+      <div class="service-chips">
+        <button class="chip active" data-service="snapinsta" onclick="selectService(this)">SnapInsta</button>
+        <button class="chip" data-service="ddinstagram" onclick="selectService(this)">DDInstagram</button>
+        <button class="chip" data-service="instasave" onclick="selectService(this)">InstaSave</button>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <button class="go-btn" id="goBtn" onclick="downloadIt()">
+      Open Download Page <span class="arrow">→</span>
+    </button>
+  </div>
+
+  <div class="tips">
+    <div class="tips-title">How to use</div>
+    <div class="tip-list">
+      <div class="tip">
+        <div class="tip-num">1</div>
+        <div class="tip-text">In Instagram, tap <b>···</b> on any post, reel or story → <b>Copy Link</b></div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">2</div>
+        <div class="tip-text">Come back here, tap <b>Paste</b>, then tap <b>Open Download Page</b></div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">3</div>
+        <div class="tip-text">On the download page, tap <b>Download</b> → <b>Save to Photos</b></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const services = {
+    snapinsta:    url => `https://snapinsta.app/?url=${encodeURIComponent(url)}`,
+    ddinstagram:  url => url.replace('www.instagram.com', 'ddinstagram.com').replace('instagram.com', 'ddinstagram.com'),
+    instasave:    url => `https://instasave.io/?url=${encodeURIComponent(url)}`,
+  };
+
+  let activeService = 'snapinsta';
+
+  function selectService(el) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    activeService = el.dataset.service;
+  }
+
+  async function pasteURL() {
+    try {
+      const text = await navigator.clipboard.readText();
+      document.getElementById('urlInput').value = text.trim();
+      setStatus('', '');
+    } catch {
+      setStatus('Tap the URL field and paste manually (⌘V or long-press)', 'error');
+    }
+  }
+
+  function isValidInstaURL(url) {
+    try {
+      const u = new URL(url);
+      return u.hostname.includes('instagram.com');
+    } catch { return false; }
+  }
+
+  function setStatus(msg, type) {
+    const s = document.getElementById('status');
+    s.textContent = msg;
+    s.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function downloadIt() {
+    const raw = document.getElementById('urlInput').value.trim();
+    if (!raw) { setStatus('Paste an Instagram URL first', 'error'); return; }
+    if (!isValidInstaURL(raw)) { setStatus('That doesn\'t look like an Instagram link', 'error'); return; }
+
+    setStatus('Opening download page…', '');
+    const target = services[activeService](raw);
+    setTimeout(() => {
+      window.open(target, '_blank');
+      setStatus('Done! Save the file on that page ↗', 'success');
+    }, 100);
+  }
+
+  // Allow Enter key
+  document.getElementById('urlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') downloadIt();
+  });
+
+  // Auto-detect paste into field
+  document.getElementById('urlInput').addEventListener('input', () => {
+    setStatus('', '');
+  });
+</script>
+</body>
+</html>
